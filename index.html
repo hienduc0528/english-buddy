@@ -42,7 +42,8 @@ select{width:100%;padding:11px;border-radius:14px;border:2px solid var(--l);font
 .sl{min-width:34px;height:42px;padding:0 9px;border-radius:12px;border:2px dashed #C7D2FE;background:#F6F8FF;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:var(--b)}
 .lt{min-width:44px;height:46px;padding:0 12px;border-radius:14px;border:2px solid #E3E8FA;background:#fff;font-size:20px;font-weight:900;margin:4px}
 .lt:disabled{opacity:.2}
-input[type=text],#fi{width:100%;padding:13px;font:800 16px Nunito,sans-serif;border:2px solid #E3E8FA;border-radius:14px;margin:10px 0}
+input[type=text],input[type=password],#fi{width:100%;padding:13px;font:800 16px Nunito,sans-serif;border:2px solid #E3E8FA;border-radius:14px;margin:6px 0}
+.btn2{background:#fff!important;color:var(--sea)!important;border:2px solid #D5E8EE!important;box-shadow:none!important}
 .res{font-weight:800;margin:6px 0;min-height:22px}
 .boss{background:linear-gradient(160deg,#063D52,#0E7A8A,#1FA8B8);border-radius:26px;padding:20px;text-align:center;color:#fff}
 .boss .be{font-size:76px;animation:sw 2.6s ease-in-out infinite}
@@ -61,7 +62,19 @@ input[type=text],#fi{width:100%;padding:13px;font:800 16px Nunito,sans-serif;bor
 <div id="home" class="s on">
  <h1>English Buddy 🐟</h1>
  <div class="card"><div class="emoji">🐟</div><div class="word" style="font-size:25px">Chào Măng!</div><div class="mean">Lớp 3 · Cùng Bubu khám phá biển từ vựng!</div></div>
- <button class="btn" onclick="startApp()">🚀 Bắt đầu học thôi!</button>
+ <div id="auth-form" class="card" style="padding:18px;text-align:left">
+  <h2 style="margin-top:0">🔐 Đăng nhập đồng bộ nhiều máy</h2>
+  <input id="au" type="text" placeholder="Tên đăng nhập (vd: mang)" autocomplete="username" autocapitalize="off">
+  <input id="ap" type="password" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter')doAuth('login')">
+  <button class="btn" id="btn-login" onclick="doAuth('login')">🔑 Đăng nhập</button>
+  <button class="btn btn2" id="btn-reg" onclick="doAuth('register')">✨ Tạo tài khoản mới</button>
+  <p class="hint" style="margin-top:6px"><a href="#" onclick="event.preventDefault();startApp()" style="color:var(--i2)">Học không cần tài khoản (chỉ lưu máy này)</a></p>
+ </div>
+ <div id="auth-ok" style="display:none">
+  <div class="tk" style="text-align:center;margin-bottom:8px">👤 Đang đăng nhập: <b id="auth-user" style="color:var(--sea)"></b> · ☁️ Tự động lưu</div>
+  <button class="btn" id="btn-go" onclick="startApp()">🚀 Bắt đầu học thôi!</button>
+  <button class="btn btn2" onclick="logout()">🚪 Đổi tài khoản / Đăng xuất</button>
+ </div>
  <p class="hint">9 chủ đề · 265 từ vựng · 🎤 luyện đọc · boss · nhiệm vụ · hồ cá</p>
 </div>
 
@@ -416,10 +429,83 @@ const PR=["Chuẩn luôn! 🌟","Wow, siêu quá! 🎉","Giỏi quá đi! 👏",
 const BOSSES=[["🐙","Bạch Tuộc Từ Vựng"],["🦈","Cá Mập Ngữ Pháp"],["🦑","Mực Ống Từ Vựng"],["🐊","Cá Sấu Chính Tả"]];
 const CAP=40,NUMW={20:'twenty',30:'thirty',40:'forty',50:'fifty',60:'sixty',70:'seventy',80:'eighty',90:'ninety',100:'one hundred'};
 
-/* ===== TIỆN ÍCH ===== */
+/* ===== TIỆN ÍCH & ĐỒNG BỘ TÀI KHOẢN ===== */
+const API='https://script.google.com/macros/s/AKfycbyls9VJ5lO3G9KWWEc7EnXeU92bO39xNSVXSMeozNPjoxpbR1VL3Y21f-MU1cDFpQtegQ/exec';
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{const v=localStorage.getItem('mang_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}};
-const set=(k,v)=>{try{localStorage.setItem('mang_'+k,JSON.stringify(v))}catch(e){}};
+const set=(k,v)=>{try{localStorage.setItem('mang_'+k,JSON.stringify(v))}catch(e){}if(k!=='auth')scheduleSync()};
+
+let syncTimer=null,syncing=false;
+function exportState(){
+ const d={};
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith('mang_')&&k!=='mang_auth'){
+   try{d[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch(e){}
+  }
+ }
+ return d;
+}
+function importState(d){
+ const rm=[];
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith('mang_')&&k!=='mang_auth')rm.push(k);
+ }
+ rm.forEach(k=>localStorage.removeItem(k));
+ if(d&&typeof d==='object'){
+  Object.keys(d).forEach(k=>{try{localStorage.setItem('mang_'+k,JSON.stringify(d[k]))}catch(e){}});
+ }
+}
+async function cloudCall(payload){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+ return await r.json();
+}
+function scheduleSync(){
+ if(!get('auth',null))return;
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(()=>syncNow(true),1500);
+}
+async function syncNow(silent){
+ const a=get('auth',null);if(!a||syncing)return;
+ syncing=true;
+ try{
+  const res=await cloudCall({action:'save',user:a.user,pass:a.pass,data:exportState()});
+  if(!silent)toast(res.ok?'☁️ Đã lưu tiến trình lên mây!':'⚠️ Chưa đồng bộ được: '+(res.msg||'lỗi mạng'));
+ }catch(e){if(!silent)toast('⚠️ Không có mạng, tạm lưu trên máy này')}
+ syncing=false;
+}
+function renderHomeAuth(){
+ const a=get('auth',null);
+ $('auth-form').style.display=a?'none':'block';
+ $('auth-ok').style.display=a?'block':'none';
+ if(a)$('auth-user').textContent=a.user;
+}
+async function doAuth(action){
+ const user=($('au').value||'').trim().toLowerCase(),pass=($('ap').value||'').trim();
+ if(!user||!pass){toast('Nhập đủ tên đăng nhập và mật khẩu nhé! 😊');return}
+ const b1=$('btn-login'),b2=$('btn-reg');
+ b1.disabled=b2.disabled=true;
+ toast(action==='login'?'⏳ Đang đăng nhập...':'⏳ Đang tạo tài khoản...',5000);
+ try{
+  const payload={action,user,pass};
+  if(action==='register')payload.data=exportState();
+  const res=await cloudCall(payload);
+  if(!res.ok){toast('❌ '+(res.msg||'Có lỗi xảy ra'),3000);b1.disabled=b2.disabled=false;return}
+  localStorage.setItem('mang_auth',JSON.stringify({user,pass}));
+  if(action==='login')importState(res.data||{});
+  renderHomeAuth();
+  toast(action==='login'?'✅ Đăng nhập thành công!':'🎉 Tạo tài khoản thành công!');
+  setTimeout(()=>startApp(true),600);
+ }catch(e){toast('❌ Không kết nối được máy chủ, kiểm tra mạng nhé!',3000)}
+ b1.disabled=b2.disabled=false;
+}
+function logout(){
+ if(!confirm('Đăng xuất tài khoản khỏi máy này?'))return;
+ localStorage.removeItem('mang_auth');
+ renderHomeAuth();
+ toast('👋 Đã đăng xuất!');
+}
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=o=>{const d=new Date(Date.now()+(o||0)*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -441,14 +527,24 @@ function addCoins(n,r){missionTick(r||'');const k='earn_'+today(),e=get(k,0),g=M
  if(g<=0){toast('🌙 Hôm nay Măng kiếm đủ xu rồi! Mai quay lại nhé!');return}
  set(k,e+g);const c=get('coins',0)+g;set('coins',c);hud();toast('🪙 +'+g+' xu'+(r?' · '+r:'')+' (túi: '+c+')')}
 function hud(){const st=Object.values(get('stars',{})).reduce((a,b)=>a+b,0);
- $('hud').innerHTML='<span class="pill">🐟 Bubu</span><span class="pill">🪙 '+get('coins',0)+'</span><span class="pill">⭐ '+st+'</span><span class="pill">🔥 '+get('streak',{days:0}).days+' ngày</span><span class="pill" onclick="get(\'sfx\',\'on\')===\'off\'?set(\'sfx\',\'on\'):set(\'sfx\',\'off\');hud()" style="cursor:pointer">'+(get('sfx','on')==='off'?'🔇':'🔊')+'</span>'}
+ $('hud').innerHTML='<span class="pill">🐟 Bubu</span><span class="pill">🪙 '+get('coins',0)+'</span><span class="pill">⭐ '+st+'</span><span class="pill">🔥 '+get('streak',{days:0}).days+' ngày</span>'+(get('auth',null)?'<span class="pill" onclick="syncNow(false)" style="cursor:pointer" title="Lưu lên mây">☁️</span>':'')+'<span class="pill" onclick="get(\'sfx\',\'on\')===\'off\'?set(\'sfx\',\'on\'):set(\'sfx\',\'off\');hud()" style="cursor:pointer">'+(get('sfx','on')==='off'?'🔇':'🔊')+'</span>'}
 function streak(){const s=get('streak',{days:0,last:''}),t=today();if(s.last!==t){s.days=s.last===today(-1)?s.days+1:1;s.last=t;set('streak',s);if(s.days>1)setTimeout(()=>toast('🔥 Chuỗi '+s.days+' ngày liên tiếp!'),900)}}
 
 /* ===== ĐIỀU HƯỚNG ===== */
 const TABS=[['learn','📚<br>Học'],['play','🎮<br>Chơi'],['ex','✏️<br>Bài tập'],['boss','👑<br>Boss'],['shop','🎁<br>Quà']];
 let ui=get('unit',0),ci=0,cur=null,mode='mcq',lock=false,R=null,rec=null;
 function show(id){document.querySelectorAll('.s').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0)}
-function startApp(){if(ui>=DATA.length)ui=0;streak();hud();
+async function startApp(skipPull){
+ const a=get('auth',null);
+ if(a&&!skipPull){
+  const bg=$('btn-go');if(bg){bg.disabled=true;bg.textContent='⏳ Đang tải tiến trình...'}
+  try{
+   const res=await cloudCall({action:'login',user:a.user,pass:a.pass});
+   if(res.ok&&res.data)importState(res.data);
+  }catch(e){}
+  if(bg){bg.disabled=false;bg.textContent='🚀 Bắt đầu học thôi!'}
+ }
+ ui=get('unit',0);if(ui>=DATA.length)ui=0;streak();hud();
  $('tabs').innerHTML=TABS.map(t=>'<button id="t-'+t[0]+'" onclick="tab(\''+t[0]+'\')">'+t[1]+'</button>').join('');
  $('us').innerHTML=DATA.map((u,i)=>'<option value="'+i+'">'+u.e+' Chủ đề '+(i+1)+': '+u.t+' ('+u.v.length+' từ)</option>').join('');
  openU(ui);tab('learn');show('main')}
@@ -560,4 +656,5 @@ function redeem(i){const v=VOU[i],c=get('coins',0);if(c<v[1]){toast('Cần thêm
  else if(prompt('Nhập mã PIN của bố/mẹ:')!==p){toast('Sai mã PIN rồi 😅');return}
  set('coins',c-v[1]);const h=get('vouchers',[]),d=new Date().toLocaleDateString('vi-VN');h.unshift({t:v[0],d});set('vouchers',h);
  sfx('win');confetti(55);hud();shop();alert('🎟️ PHIẾU QUÀ CỦA MĂNG\n\n'+v[0]+'\nNgày đổi: '+d+'\n\nĐưa màn hình này cho bố/mẹ xem nhé! 🌟')}
+renderHomeAuth();
 </script></body></html>
