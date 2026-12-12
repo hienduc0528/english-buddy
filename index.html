@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Buddy · Bé Măng 🐟</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--b:#4F7CFF;--p:#9B6BFF;--m:#22C48A;--ink:#1F2440;--i2:#6B7290;--l:#E8EBF5;--sea:#0E7A8A}
+body{font-family:Nunito,'Segoe UI',Arial,sans-serif;min-height:100vh;color:var(--ink);background:linear-gradient(170deg,#DDF4FF,#F4F0FF 65%,#FFF3F8) fixed;padding-bottom:28px}
+.s{display:none;padding:18px 16px 32px;max-width:680px;margin:0 auto}.s.on{display:block}
+h1{text-align:center;font-size:26px;font-weight:900;background:linear-gradient(90deg,var(--sea),var(--b),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+h2{text-align:center;font-size:17px;font-weight:800;margin:6px 0 10px}
+.card{background:#fff;border-radius:26px;padding:22px 18px;text-align:center;box-shadow:0 14px 34px rgba(31,36,64,.09);margin:12px 0}
+.emoji{font-size:72px;line-height:1.15}
+.word{font-size:34px;font-weight:900;background:linear-gradient(90deg,var(--b),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.phon{font-size:15px;color:var(--i2);font-weight:700;margin:4px 0}
+.mean{display:inline-block;font-size:18px;font-weight:800;color:#8A5B00;background:#FFEFC2;padding:7px 16px;border-radius:14px;margin:8px 0}
+.sent{font-size:16px;color:var(--i2);font-style:italic;margin-top:10px;cursor:pointer;padding:10px;border-radius:14px;background:#F6F8FF}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0}
+button{font-family:inherit;cursor:pointer}
+.btn,.row button{padding:12px 17px;font-size:16px;font-weight:800;border:none;border-radius:16px;background:#fff;color:var(--b);box-shadow:0 5px 14px rgba(31,36,64,.1)}
+.btn{background:linear-gradient(135deg,var(--b),var(--p));color:#fff;width:100%;padding:16px;font-size:18px;margin:10px 0;box-shadow:0 8px 20px rgba(79,124,255,.3)}
+.btn:disabled{opacity:.4}
+.g{background:linear-gradient(135deg,#3FD9A0,var(--m))!important;color:#fff!important}
+.k{background:linear-gradient(135deg,#FF6FA5,#FF8B6B)!important;color:#fff!important}.k.rec{animation:pl 1s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 14px rgba(255,111,165,0)}}
+.tabs{display:flex;gap:5px;background:rgba(255,255,255,.88);padding:6px;border-radius:20px;box-shadow:0 8px 22px rgba(31,36,64,.08);margin-bottom:12px}
+.tabs button{flex:1;padding:9px 2px;font-size:12px;font-weight:900;border:none;border-radius:14px;background:none;color:var(--i2);line-height:1.2}
+.tabs button.on{background:linear-gradient(135deg,var(--sea),var(--b));color:#fff}
+#hud{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.pill{background:#fff;padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:800;box-shadow:0 4px 12px rgba(31,36,64,.08)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.modes button{flex:1 1 22%;padding:10px 3px;border-radius:14px;border:2px solid var(--l);background:#fff;color:var(--i2);font-size:12.5px;font-weight:900}
+.modes button.on{border-color:var(--p);background:#F1ECFF;color:var(--p)}
+select{width:100%;padding:11px;border-radius:14px;border:2px solid var(--l);font:800 15px Nunito,sans-serif;background:#fff;color:var(--ink)}
+.opt{display:block;width:100%;margin:8px 0;padding:14px;font-size:17px;font-weight:800;border:2px solid var(--l);border-radius:16px;background:#fff;color:var(--ink);text-align:left}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lg .opt{text-align:center;font-size:46px;padding:12px}
+.ok{background:#D9F9E8!important;border-color:var(--m)!important;color:#0E7A55!important}
+.no{background:#FFE1E1!important;border-color:#FF7A7A!important;color:#B62B2B!important}
+.sc{text-align:center;font-weight:800;color:var(--i2);margin:6px 0}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0;min-height:46px}
+.sl{min-width:34px;height:42px;padding:0 9px;border-radius:12px;border:2px dashed #C7D2FE;background:#F6F8FF;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:var(--b)}
+.lt{min-width:44px;height:46px;padding:0 12px;border-radius:14px;border:2px solid #E3E8FA;background:#fff;font-size:20px;font-weight:900;margin:4px}
+.lt:disabled{opacity:.2}
+input[type=text],#fi{width:100%;padding:13px;font:800 16px Nunito,sans-serif;border:2px solid #E3E8FA;border-radius:14px;margin:10px 0}
+.res{font-weight:800;margin:6px 0;min-height:22px}
+.boss{background:linear-gradient(160deg,#063D52,#0E7A8A,#1FA8B8);border-radius:26px;padding:20px;text-align:center;color:#fff}
+.boss .be{font-size:76px;animation:sw 2.6s ease-in-out infinite}
+@keyframes sw{50%{transform:translateX(8px) rotate(5deg)}}
+.hp{height:15px;border-radius:99px;background:rgba(255,255,255,.28);margin:10px 20px;overflow:hidden}
+.hp div{height:100%;width:100%;background:linear-gradient(90deg,#FF7A5C,#FFB020);transition:width .4s}
+.tk{background:#fff;border-radius:16px;padding:11px 14px;margin:6px 0;font-size:14px;font-weight:700;color:var(--i2)}
+.vc{background:#FFF8DC;border:2px dashed #FFB020;border-radius:18px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;color:#7A4B00}
+.vc button{padding:10px 14px;border:none;border-radius:12px;background:#FF9F1C;color:#fff;font-weight:900}.vc button:disabled{opacity:.4}
+#toast{display:none;position:fixed;top:8%;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--sea),var(--b));color:#fff;padding:13px 20px;border-radius:18px;font-weight:800;z-index:99;max-width:92vw;text-align:center}
+.back{margin-top:16px;width:100%;padding:12px;border:none;border-radius:16px;background:#fff;color:var(--i2);font-weight:800}
+.hint{text-align:center;font-size:12.5px;color:var(--i2);margin-top:8px;font-weight:700}
+</style></head><body>
+<div id="toast"></div>
+
+<div id="home" class="s on">
+ <h1>English Buddy 🐟</h1>
+ <div class="card"><div class="emoji">🐟</div><div class="word" style="font-size:25px">Chào Măng!</div><div class="mean">Lớp 3 · Cùng Bubu khám phá biển từ vựng!</div></div>
+ <button class="btn" onclick="startApp()">🚀 Bắt đầu học thôi!</button>
+ <p class="hint">9 chủ đề · 265 từ vựng · 🎤 luyện đọc · boss · nhiệm vụ · hồ cá</p>
+</div>
+
+<div id="main" class="s">
+ <h1>🐟 Bé Măng · Lớp 3</h1><div id="hud"></div>
+ <div class="tabs" id="tabs"></div>
+
+ <div id="p-learn">
+  <select id="us" onchange="openU(+this.value)"></select>
+  <div class="row"><button onclick="nextC(-1)">◀</button><button class="g" onclick="speak(cur.w)">🔊 Nghe</button><button class="k" id="mic" onclick="micPractice()">🎤 Tập đọc</button><button onclick="nextC(1)">▶</button></div>
+  <div class="card" id="card"></div><div class="sc" id="prog"></div>
+  <p class="hint">🔊 nghe từ · 🎤 đọc to lấy xu (dùng Chrome) · bấm câu ví dụ để nghe cả câu</p>
+ </div>
+
+ <div id="p-play" style="display:none">
+  <div class="modes" id="modes"></div><div class="sc" id="qs"></div>
+  <div class="card" id="qc"></div><button class="btn" onclick="startQuiz()">🔄 Chơi lại</button>
+ </div>
+
+ <div id="p-ex" style="display:none">
+  <div class="modes"><button id="x-ord" onclick="exTab('ord')">🔀 Sắp xếp câu</button><button id="x-fill" onclick="exTab('fill')">💬 Điền / dịch</button></div>
+  <div id="exb"></div>
+ </div>
+
+ <div id="p-boss" style="display:none">
+  <div class="boss"><div class="be" id="be">🐙</div><div class="hp"><div id="hp"></div></div><b id="bn">Bạch Tuộc Từ Vựng</b></div>
+  <div class="sc" id="bs"></div><div class="card" id="bc"></div><button class="btn" onclick="startBoss()">⚔️ Vào trận!</button>
+ </div>
+
+ <div id="p-shop" style="display:none"></div>
+ <button class="back" onclick="show('home')">⬅ Về trang đầu</button>
+</div>
+
+<script>
+/* ===== DỮ LIỆU ĐẦY ĐỦ 9 CHỦ ĐỀ (word|phiên âm|nghĩa|emoji|câu ví dụ) ===== */
+const U=[
+["🍔","Đồ ăn & Đồ uống",[
+"favorite|/ˈfeɪ.vər.ɪt/|yêu thích|💖|My favorite food is rice.",
+"food|/fuːd/|thức ăn|🍽️|I like Vietnamese food.",
+"rice|/raɪs/|cơm, gạo|🍚|I eat rice every day.",
+"vegetable|/ˈvedʒ.tə.bəl/|rau củ|🥬|Vegetables are good for you.",
+"fruit|/fruːt/|trái cây|🍇|I like fruit a lot.",
+"spaghetti|/spəˈɡet.i/|mỳ ống Ý|🍝|Spaghetti is delicious.",
+"soup|/suːp/|súp, canh|🍲|I'd like some soup, please.",
+"hamburger|/ˈhæm.bɜː.ɡər/|bánh mỳ kẹp thịt|🍔|That is my hamburger.",
+"French fries|/ˌfrentʃ ˈfraɪz/|khoai tây chiên|🍟|I like French fries.",
+"cereal|/ˈsɪə.ri.əl/|ngũ cốc|🥣|I have cereal for breakfast.",
+"bread|/bred/|bánh mỳ|🍞|Some bread, please.",
+"fish|/fɪʃ/|cá|🐟|I like fish a lot.",
+"chicken|/ˈtʃɪk.ɪn/|gà, thịt gà|🍗|We have chicken for dinner.",
+"kimchi|/ˈkɪm.tʃi/|kim chi|🥬|Kimchi is from Korea.",
+"kimbap|/ˈkɪm.bæp/|cơm cuộn Hàn Quốc|🍱|I'd like some kimbap.",
+"cheese|/tʃiːz/|phô mai|🧀|I like cheese a lot.",
+"sandwich|/ˈsæn.wɪdʒ/|bánh mỳ kẹp|🥪|I'd like a sandwich.",
+"ham|/hæm/|giăm bông|🥓|I like ham sandwiches.",
+"a lot|/ə lɒt/|nhiều|➕|I like apples a lot.",
+"because|/bɪˈkɒz/|bởi vì|🤔|I like it because it's yummy.",
+"I'm hungry|/aɪm ˈhʌŋ.ɡri/|Tôi/Em đói|😋|I'm hungry, Mum!",
+"meat|/miːt/|thịt|🥩|Would you like some meat?",
+"dessert|/dɪˈzɜːt/|món tráng miệng|🍮|Ice cream is my dessert.",
+"banana|/bəˈnɑː.nə/|quả chuối|🍌|Do you like bananas?",
+"orange|/ˈɒr.ɪndʒ/|quả cam|🍊|I like oranges.",
+"apple|/ˈæp.əl/|quả táo|🍎|I like apples.",
+"mango|/ˈmæŋ.ɡəʊ/|quả xoài|🥭|Mango is sweet.",
+"papaya|/pəˈpaɪ.ə/|quả đu đủ|🍈|I like papaya.",
+"peach|/piːtʃ/|quả đào|🍑|That's a peach.",
+"lime|/laɪm/|quả chanh ta|🍋|It's a green lime.",
+"plum|/plʌm/|quả mận|🫐|I like plums.",
+"zucchini|/zuˈkiː.ni/|bí ngòi|🥒|Zucchini is a vegetable.",
+"broccoli|/ˈbrɒk.əl.i/|bông cải xanh|🥦|I don't like broccoli.",
+"onion|/ˈʌn.jən/|hành tây|🧅|There is an onion.",
+"pea|/piː/|hạt đậu|🫛|I like green peas.",
+"carrot|/ˈkær.ət/|củ cà rốt|🥕|Rabbits like carrots.",
+"celery|/ˈsel.ər.i/|cần tây|🌿|Celery is green.",
+"duck|/dʌk/|vịt, thịt vịt|🦆|The duck is happy.",
+"beef|/biːf/|thịt bò|🥩|I like beef noodles.",
+"pork|/pɔːk/|thịt lợn|🍖|We have pork for lunch.",
+"turkey|/ˈtɜː.ki/|gà tây|🦃|That's a big turkey.",
+"ice cream|/ˌaɪs ˈkriːm/|kem|🍦|I like ice cream.",
+"candy|/ˈkæn.di/|kẹo|🍬|Too much candy is not good.",
+"cake|/keɪk/|bánh ngọt|🍰|I like cake.",
+"cookie|/ˈkʊk.i/|bánh quy|🍪|These are my cookies.",
+"pie|/paɪ/|bánh nướng|🥧|That's an apple pie.",
+"donut|/ˈdəʊ.nʌt/|bánh vòng|🍩|I'd like a donut.",
+"popcorn|/ˈpɒp.kɔːn/|bỏng ngô|🍿|I like popcorn.",
+"tea|/tiː/|trà|🍵|Would you like some tea?",
+"coffee|/ˈkɒf.i/|cà phê|☕|Dad likes coffee.",
+"milk|/mɪlk/|sữa|🥛|I'd like some milk, please!",
+"orange juice|/ˈɒr.ɪndʒ dʒuːs/|nước cam|🧃|I like orange juice.",
+"water|/ˈwɔː.tər/|nước lọc|💧|Here is your water.",
+"lemonade|/ˌlem.əˈneɪd/|nước chanh|🍋|I like lemonade.",
+"coke|/kəʊk/|nước ngọt Coca-Cola|🥤|A coke, please.",
+"yucky|/ˈjʌk.i/|dở tệ|🤢|Broccoli is yucky!",
+"yummy|/ˈjʌm.i/|ngon miệng|😋|This cake is yummy!",
+"delicious|/dɪˈlɪʃ.əs/|rất ngon|🤤|The soup is delicious."
+]],
+["🌅","Sinh hoạt hằng ngày",[
+"wake up|/weɪk ʌp/|thức dậy|⏰|I wake up at six.",
+"day|/deɪ/|ngày|📅|Have a nice day!",
+"do morning exercise|/duː ˈmɔː.nɪŋ ˈek.sə.saɪz/|tập thể dục buổi sáng|🤸|I do morning exercise every day.",
+"brush teeth|/brʌʃ tiːθ/|đánh răng|🪥|Brush your teeth, please.",
+"wash face|/wɒʃ feɪs/|rửa mặt|🧼|I wash my face in the morning.",
+"brush hair|/brʌʃ heər/|chải tóc|💇|She brushes her hair.",
+"comb hair|/kəʊm heər/|chải tóc (lược)|🪮|Comb your hair, please.",
+"get dressed|/ɡet drest/|mặc quần áo|👕|I get dressed at six thirty.",
+"have breakfast|/hæv ˈbrek.fəst/|ăn sáng|🍳|I have breakfast at seven.",
+"have lunch|/hæv lʌntʃ/|ăn trưa|🍱|We have lunch at school.",
+"have dinner|/hæv ˈdɪn.ər/|ăn tối|🍲|We have dinner at seven.",
+"go to school|/ɡəʊ tuː skuːl/|đi học|🎒|I go to school every day.",
+"come back home|/kʌm bæk həʊm/|trở về nhà|🏠|I come back home at five.",
+"do homework|/duː ˈhəʊm.wɜːk/|làm bài tập về nhà|📝|I do my homework after school.",
+"do housework|/duː ˈhaʊs.wɜːk/|làm việc nhà|🧹|I help Mum do housework.",
+"read a book|/riːd ə bʊk/|đọc sách|📖|I read a book before bed.",
+"take a bath|/teɪk ə bɑːθ/|tắm bồn|🛁|I take a bath in the evening.",
+"take a shower|/teɪk ə ˈʃaʊ.ər/|tắm vòi hoa sen|🚿|I take a shower every day.",
+"go to bed|/ɡəʊ tuː bed/|đi ngủ|🛏️|I go to bed at nine.",
+"in the morning|/ɪn ðə ˈmɔː.nɪŋ/|vào buổi sáng|🌄|I run in the morning.",
+"every day|/ˈev.ri deɪ/|hằng ngày|🔁|I brush my teeth every day.",
+"when|/wen/|khi nào|❓|When do you go to school?"
+]],
+["👨‍👩‍👧","Gia đình",[
+"grandma|/ˈɡræn.mɑː/|bà|👵|This is my grandma.",
+"grandpa|/ˈɡræn.pɑː/|ông|👴|This is my grandpa.",
+"mother|/ˈmʌð.ər/|mẹ|👩|My mother is a nurse.",
+"mommy|/ˈmɒm.i/|mẹ (thân mật)|👩‍🍼|Mommy, I'm hungry!",
+"father|/ˈfɑː.ðər/|bố|👨|My father is a teacher.",
+"daddy|/ˈdæd.i/|bố (thân mật)|🧑|Daddy, look at me!",
+"parents|/ˈpeə.rənts/|bố mẹ|👫|These are my parents.",
+"brother|/ˈbrʌð.ər/|anh/em trai|👦|He is my brother.",
+"sister|/ˈsɪs.tər/|chị/em gái|👧|She is my sister.",
+"little brother|/ˈlɪt.əl ˈbrʌð.ər/|em trai|🧒|My little brother is two.",
+"big sister|/bɪɡ ˈsɪs.tər/|chị gái|👩‍🦱|She has a big sister.",
+"my|/maɪ/|của tôi|👆|This is my book.",
+"me|/miː/|tôi (tân ngữ)|🙋|Look at me!",
+"love|/lʌv/|yêu, thương|❤️|I love my family.",
+"family|/ˈfæm.əl.i/|gia đình|👨‍👩‍👧‍👦|This is my family.",
+"friend|/frend/|bạn bè|🤝|She is my friend."
+]],
+["👩‍⚕️","Nghề nghiệp & Địa điểm",[
+"job|/dʒɒb/|nghề nghiệp|💼|What's your job?",
+"teacher|/ˈtiː.tʃər/|giáo viên|👩‍🏫|My mother is a teacher.",
+"nurse|/nɜːs/|y tá|👩‍⚕️|She is a nurse.",
+"doctor|/ˈdɒk.tər/|bác sĩ|🧑‍⚕️|My father is a doctor.",
+"dentist|/ˈden.tɪst/|nha sĩ|🦷|The dentist is kind.",
+"housewife|/ˈhaʊs.waɪf/|nội trợ|🏠|My grandma is a housewife.",
+"student|/ˈstjuː.dənt/|học sinh|🎓|I am a student.",
+"worker|/ˈwɜː.kər/|công nhân|👷|He is a worker.",
+"police officer|/pəˈliːs ˈɒf.ɪ.sər/|cảnh sát|👮|The police officer is here.",
+"soldier|/ˈsəʊl.dʒər/|bộ đội|🪖|My uncle is a soldier.",
+"singer|/ˈsɪŋ.ər/|ca sĩ|🎤|She is a singer.",
+"firefighter|/ˈfaɪə.faɪ.tər/|lính cứu hỏa|🧑‍🚒|Firefighters are brave.",
+"school|/skuːl/|trường học|🏫|I go to school.",
+"hospital|/ˈhɒs.pɪ.təl/|bệnh viện|🏥|She is in the hospital.",
+"factory|/ˈfæk.tər.i/|nhà máy|🏭|He works in a factory.",
+"bakery|/ˈbeɪ.kər.i/|tiệm bánh|🥐|The bakery is near here.",
+"post office|/ˈpəʊst ˌɒf.ɪs/|bưu điện|📮|It's the post office.",
+"supermarket|/ˈsuː.pə.mɑː.kɪt/|siêu thị|🛒|Mum is at the supermarket.",
+"bank|/bæŋk/|ngân hàng|🏦|The bank is there.",
+"bus stop|/ˈbʌs ˌstɒp/|trạm xe buýt|🚏|I'm at the bus stop.",
+"fire station|/ˈfaɪə ˌsteɪ.ʃən/|trạm cứu hỏa|🚒|That's the fire station.",
+"library|/ˈlaɪ.brər.i/|thư viện|📚|I read books in the library.",
+"museum|/mjuːˈziː.əm/|bảo tàng|🏛️|Let's go to the museum.",
+"park|/pɑːk/|công viên|🌳|We play in the park.",
+"police station|/pəˈliːs ˈsteɪ.ʃən/|đồn cảnh sát|🚓|It's the police station.",
+"restaurant|/ˈres.trɒnt/|nhà hàng|🍽️|We eat in a restaurant.",
+"theater|/ˈθɪə.tər/|rạp hát|🎭|The theater is big."
+]],
+["🏠","Ngôi nhà & Đồ dùng",[
+"living room|/ˈlɪv.ɪŋ ruːm/|phòng khách|🛋️|She's in the living room.",
+"bathroom|/ˈbɑːθ.ruːm/|phòng tắm|🛁|It's in the bathroom.",
+"bedroom|/ˈbed.ruːm/|phòng ngủ|🛏️|This is my bedroom.",
+"kitchen|/ˈkɪtʃ.ən/|nhà bếp|🍳|Dad is in the kitchen.",
+"dining room|/ˈdaɪ.nɪŋ ruːm/|phòng ăn|🍽️|We eat in the dining room.",
+"restroom|/ˈrest.ruːm/|nhà vệ sinh|🚻|Where is the restroom?",
+"floor|/flɔːr/|tầng, sàn nhà|🪜|My room is on the second floor.",
+"chimney|/ˈtʃɪm.ni/|ống khói|🏠|The chimney is on the roof.",
+"roof|/ruːf/|mái nhà|🏘️|The roof is red.",
+"wall|/wɔːl/|bức tường|🧱|The wall is white.",
+"garden|/ˈɡɑː.dən/|khu vườn|🌷|The dog is in the garden.",
+"live|/lɪv/|sống|🏡|I live in Hanoi.",
+"bed|/bed/|cái giường|🛌|It's under the bed.",
+"armchair|/ˈɑːm.tʃeər/|ghế bành|🪑|An armchair is in the living room.",
+"carpet|/ˈkɑː.pɪt/|tấm thảm|🟫|The carpet is soft.",
+"stool|/stuːl/|ghế đẩu|🪑|Sit on the stool.",
+"drawer|/drɔːr/|ngăn kéo|🗄️|It's in the drawer.",
+"fan|/fæn/|cái quạt|🌀|Turn on the fan, please.",
+"blanket|/ˈblæŋ.kɪt/|cái chăn|🛌|The blanket is warm.",
+"pillow|/ˈpɪl.əʊ/|cái gối|💤|My pillow is soft.",
+"mirror|/ˈmɪr.ər/|cái gương|🪞|Look in the mirror.",
+"dressing table|/ˈdres.ɪŋ ˌteɪ.bəl/|bàn trang điểm|💄|It's on the dressing table.",
+"lamp|/læmp/|đèn bàn|💡|There is a lamp.",
+"window|/ˈwɪn.dəʊ/|cửa sổ|🪟|Open the window, please.",
+"wardrobe|/ˈwɔː.drəʊb/|tủ quần áo|🚪|My clothes are in the wardrobe.",
+"bookcase|/ˈbʊk.keɪs/|giá sách|📚|The bookcase is full.",
+"cupboard|/ˈkʌb.əd/|tủ chén|🥣|The bowls are in the cupboard.",
+"chair|/tʃeər/|cái ghế|💺|Sit on the chair.",
+"sink|/sɪŋk/|bồn rửa|🚰|Wash your hands in the sink.",
+"fridge|/frɪdʒ/|tủ lạnh|🧊|The milk is in the fridge.",
+"cooker|/ˈkʊk.ər/|bếp nấu|🍲|The pot is on the cooker.",
+"pot|/pɒt/|cái nồi|🍲|The pot is hot.",
+"pan|/pæn/|cái chảo|🍳|Mum needs a pan.",
+"stove|/stəʊv/|bếp lò|🔥|Don't touch the stove!",
+"air conditioner|/ˈeə kənˌdɪʃ.ən.ər/|máy điều hòa|❄️|Turn on the air conditioner.",
+"want|/wɒnt/|muốn|🙏|I want a new book."
+]],
+["🚌","Trường học & Giao thông",[
+"world map|/wɜːld mæp/|bản đồ thế giới|🗺️|Look at the world map.",
+"computer room|/kəmˈpjuː.tər ruːm/|phòng máy tính|💻|The computer room is upstairs.",
+"canteen|/kænˈtiːn/|căng tin|🍱|We eat in the canteen.",
+"soccer field|/ˈsɒk.ər fiːld/|sân bóng đá|⚽|Let's play on the soccer field.",
+"schoolyard|/ˈskuːl.jɑːd/|sân trường|🏫|We play in the schoolyard.",
+"classroom|/ˈklɑːs.ruːm/|phòng học|🚪|This is my classroom.",
+"desk|/desk/|bàn học|🪑|It's on the desk.",
+"board|/bɔːd/|cái bảng|🖤|Look at the board.",
+"chalkboard|/ˈtʃɔːk.bɔːd/|bảng phấn|📝|Clean the chalkboard, please.",
+"bike|/baɪk/|xe đạp|🚲|I go to school by bike.",
+"bicycle|/ˈbaɪ.sɪ.kəl/|xe đạp|🚴|This is my bicycle.",
+"scooter|/ˈskuː.tər/|xe tay ga|🛴|Dad has a scooter.",
+"motorbike|/ˈməʊ.tə.baɪk/|xe máy|🏍️|Mum goes by motorbike.",
+"car|/kɑːr/|ô tô|🚗|There are four cars.",
+"train|/treɪn/|tàu hỏa|🚆|The train is long.",
+"plane|/pleɪn/|máy bay|✈️|It's a big plane.",
+"bus|/bʌs/|xe buýt|🚌|I go by bus.",
+"taxi|/ˈtæk.si/|xe taxi|🚕|Let's take a taxi.",
+"truck|/trʌk/|xe tải|🚚|That's a big truck.",
+"helicopter|/ˈhel.ɪ.kɒp.tər/|máy bay trực thăng|🚁|The helicopter is high.",
+"ship|/ʃɪp/|tàu thủy|🚢|The ship is at sea.",
+"subway|/ˈsʌb.weɪ/|tàu điện ngầm|🚇|We go by subway.",
+"see|/siː/|nhìn thấy|👀|I can see a bus.",
+"travel|/ˈtræv.əl/|đi lại, du lịch|🧳|I travel by train."
+]],
+["📢","Mệnh lệnh & Môn học",[
+"Come in!|/kʌm ɪn/|Mời vào!|🚪|Come in, please!",
+"Sit down!|/sɪt daʊn/|Mời ngồi!|🪑|Sit down, please.",
+"Stand up!|/stænd ʌp/|Mời đứng lên!|🧍|Stand up, class!",
+"Go out!|/ɡəʊ aʊt/|Mời ra ngoài!|🚶|May I go out?",
+"Open your books!|/ˈəʊ.pən jɔː bʊks/|Hãy mở sách ra!|📖|Open your books, please.",
+"Close your books!|/kləʊz jɔː bʊks/|Hãy đóng sách vào!|📕|Close your books now.",
+"Be quiet!|/biː ˈkwaɪ.ət/|Giữ trật tự!|🤫|Be quiet, please!",
+"Read|/riːd/|đọc|📚|Read the sentence.",
+"Listen|/ˈlɪs.ən/|nghe|👂|Listen to me, please.",
+"Repeat|/rɪˈpiːt/|nhắc lại|🔁|Repeat after me.",
+"Write|/raɪt/|viết|✍️|Write your name.",
+"Please|/pliːz/|vui lòng|🙏|Please sit down.",
+"Excuse me|/ɪkˈskjuːz miː/|xin thứ lỗi|🙋|Excuse me, teacher!",
+"May I come in?|/meɪ aɪ kʌm ɪn/|Em xin phép vào được không?|🚪|May I come in?",
+"May I open the window?|/meɪ aɪ ˈəʊ.pən ðə ˈwɪn.dəʊ/|Em xin phép mở cửa sổ?|🪟|May I open the window?",
+"May I go out?|/meɪ aɪ ɡəʊ aʊt/|Em xin phép ra ngoài?|🚶|May I go out, teacher?",
+"Turn on the light, please.|/tɜːn ɒn ðə laɪt pliːz/|Vui lòng bật đèn.|💡|Turn on the light, please.",
+"Clean the board, please.|/kliːn ðə bɔːd pliːz/|Vui lòng lau bảng.|🧽|Clean the board, please.",
+"Can you give me the pencil, please?|/kæn juː ɡɪv miː ðə ˈpen.səl/|Vui lòng đưa tôi bút chì.|✏️|Can you give me the pencil, please?",
+"I'm sorry.|/aɪm ˈsɒr.i/|Xin lỗi ạ.|😔|I'm sorry, teacher.",
+"It's OK.|/ɪts ˌəʊˈkeɪ/|Không sao đâu.|👌|It's OK. No problem.",
+"Of course.|/əv kɔːs/|Tất nhiên rồi.|✅|Of course, you may.",
+"Yes, you may.|/jes juː meɪ/|Được chứ.|👍|Yes, you may go out.",
+"How old|/haʊ əʊld/|bao nhiêu tuổi|🎂|How old are you?",
+"Maths|/mæθs/|môn Toán|➗|I like Maths.",
+"Vietnamese|/ˌvjet.nəˈmiːz/|môn Tiếng Việt|🇻🇳|Vietnamese is fun.",
+"English|/ˈɪŋ.ɡlɪʃ/|môn Tiếng Anh|🇬🇧|I love English.",
+"Art|/ɑːt/|môn Mĩ thuật|🎨|Art is my favorite subject.",
+"IT|/ˌaɪˈtiː/|môn Tin học|💻|We learn IT on Monday.",
+"Music|/ˈmjuː.zɪk/|môn Âm nhạc|🎵|Music class is fun.",
+"Science|/ˈsaɪ.əns/|môn Khoa học|🔬|Science is interesting.",
+"PE|/ˌpiːˈiː/|môn Thể dục|🏃|PE is on Friday."
+]],
+["🎂","Đồ dùng & Sinh nhật",[
+"pen|/pen/|bút mực, bút bi|🖊️|It's a pen.",
+"pencil|/ˈpen.səl/|bút chì|✏️|It's a pencil.",
+"sharpener|/ˈʃɑː.pən.ər/|gọt bút chì|🔧|This is my sharpener.",
+"pencil case|/ˈpen.səl keɪs/|hộp bút|🎨|This is my pencil case.",
+"eraser|/ɪˈreɪ.zər/|cục tẩy|🧽|It's an eraser.",
+"ruler|/ˈruː.lər/|thước kẻ|📏|It's a ruler.",
+"book|/bʊk/|quyển sách|📖|This is my book.",
+"notebook|/ˈnəʊt.bʊk/|quyển vở|📓|Open your notebook.",
+"paper|/ˈpeɪ.pər/|giấy|📄|Give me some paper, please.",
+"crayon|/ˈkreɪ.ɒn/|bút sáp màu|🖍️|I have new crayons.",
+"chalk|/tʃɔːk/|viên phấn|🖍️|It's a piece of chalk.",
+"globe|/ɡləʊb/|quả Địa cầu|🌍|Look at the globe.",
+"computer|/kəmˈpjuː.tər/|máy tính|💻|There is a computer.",
+"classmate|/ˈklɑːs.meɪt/|bạn cùng lớp|🧑‍🤝‍🧑|She is my classmate.",
+"clock|/klɒk/|đồng hồ treo tường|🕐|The clock is on the wall.",
+"marker|/ˈmɑː.kər/|bút viết bảng|🖊️|This is a marker.",
+"flower|/ˈflaʊ.ər/|bông hoa|🌸|It's a pretty flower.",
+"birthday|/ˈbɜːθ.deɪ/|sinh nhật|🎂|Today is my birthday.",
+"party|/ˈpɑː.ti/|bữa tiệc|🎉|The party is fun.",
+"birthday cake|/ˈbɜːθ.deɪ keɪk/|bánh sinh nhật|🎂|This is a birthday cake.",
+"gift|/ɡɪft/|món quà|🎁|This is for you – a gift!",
+"present|/ˈprez.ənt/|món quà|🎀|Here is a present for you.",
+"dear|/dɪər/|thân yêu|💌|Dear Mum, I love you.",
+"here|/hɪər/|ở đây|📍|Here is your gift.",
+"Happy birthday!|/ˈhæp.i ˈbɜːθ.deɪ/|Chúc mừng sinh nhật!|🎊|Happy birthday, Hoa!",
+"They're|/ðeər/|Họ là / Chúng là|👥|They're my books."
+]],
+["🐱","Số đếm & Thú cưng",[
+"count|/kaʊnt/|đếm|🔢|Let's count the cats.",
+"Let's count|/lets kaʊnt/|Hãy cùng đếm|🧮|Let's count from one to ten.",
+"twenty|/ˈtwen.ti/|20|2️⃣0️⃣|There are twenty books.",
+"thirty|/ˈθɜː.ti/|30|3️⃣0️⃣|Thirty minus twenty is ten.",
+"forty|/ˈfɔː.ti/|40|4️⃣0️⃣|Forty minus twenty is twenty.",
+"fifty|/ˈfɪf.ti/|50|5️⃣0️⃣|There are fifty stars.",
+"sixty|/ˈsɪk.sti/|60|6️⃣0️⃣|Sixty is a big number.",
+"seventy|/ˈsev.ən.ti/|70|7️⃣0️⃣|Seventy and ten is eighty.",
+"eighty|/ˈeɪ.ti/|80|8️⃣0️⃣|I can count to eighty.",
+"ninety|/ˈnaɪn.ti/|90|9️⃣0️⃣|Ninety is near one hundred.",
+"one hundred|/wʌn ˈhʌn.drəd/|100|💯|One hundred is a lot!",
+"Indian|/ˈɪn.di.ən/|người Ấn Độ|🇮🇳|He is Indian.",
+"pet|/pet/|thú cưng|🐾|I have a pet.",
+"first|/fɜːst/|đầu tiên, thứ nhất|🥇|This is the first one.",
+"paw|/pɔː/|bàn chân thú|🐾|The cat has soft paws.",
+"cut|/kʌt/|cắt|✂️|Don't cut your paper.",
+"fur|/fɜːr/|lông thú|🧶|The cat's fur is soft.",
+"soft|/sɒft/|mềm mại|☁️|The kitten is soft.",
+"kitten|/ˈkɪt.ən/|mèo con|🐈|That's a cute kitten.",
+"outside|/ˌaʊtˈsaɪd/|bên ngoài|🌤️|The cat is outside.",
+"hunt|/hʌnt/|săn, bắt|🎯|Cats hunt mice.",
+"mouse|/maʊs/|con chuột|🐭|It's a mouse.",
+"mice|/maɪs/|nhiều con chuột|🐭🐭|There are three mice.",
+"scratch|/skrætʃ/|cào|🐈‍⬛|Cats scratch the sofa."
+]]
+];
+const DATA=U.map(u=>({e:u[0],t:u[1],v:u[2].map(s=>{const p=s.split('|');return{w:p[0],p:p[1],m:p[2],e:p[3],s:p[4]}})}));
+const ALL=DATA.flatMap(u=>u.v);
+const ORD=[
+"He has a brother.","They are a family.","She is a girl.","How are you?",
+"The duck is happy.","This is my book.","They are her pencil cases.",
+"What colour is your pen?","What are their names?","I go to school by bike.",
+"The ducks are happy.","This is an eraser."
+];
+const FILL=[
+["Lisa: Hello, I ___ Lisa.","am"],
+["Nam: Hi, my ___ is Nam.","name"],
+["Jenny: ___ your name?","What's/What is"],
+["Andy: My name ___ Andy.","is"],
+["A: Happy ___, Hoa!","birthday"],
+["A: How ___ are you?","old"],
+["B: I'm seven ___ old.","years"],
+["A: This is ___ you.","for"],
+["Gộp câu: That is a dog. The dog is black.","That is a black dog."],
+["Gộp câu: This is a balloon. The balloon is green.","This is a green balloon."],
+["Gộp câu: That is a kite. The kite is orange.","That is an orange kite."],
+["Gộp câu: Those are pens. The pens are purple.","Those are purple pens."],
+["Dịch: Anh ấy có một anh trai.","He has a brother."],
+["Dịch: Cô ấy có một chị gái.","She has a sister./She has a big sister."],
+["Dịch: Họ có một con mèo.","They have a cat."],
+["Dịch: Họ có một con thỏ.","They have a rabbit."],
+["Dịch: Mickey có một con bướm.","Mickey has a butterfly."]
+];
+const VOU=[["🌟 1 cái ôm & lời khen đặc biệt",15],["🍦 1 que kem / món ăn vặt",40],["📺 Thêm 15 phút xem hoạt hình",60],["🎁 1 món quà nhỏ bố mẹ tặng",100]];
+const MIS=[["read",3,"🎤 Đọc chuẩn 3 từ"],["play",1,"🎮 Chơi 1 ván"],["ex",3,"✏️ Làm đúng 3 bài tập"],["boss",1,"👑 Thắng 1 boss"]];
+const FISH=['🐠','🐡','🦀','🐢','🐬','🦭','🐳','🦐','🦞','🐙','🦑','🪼','🐚','🦈','🐊'];
+const PR=["Chuẩn luôn! 🌟","Wow, siêu quá! 🎉","Giỏi quá đi! 👏","Amazing! 🤩","Hoàn hảo! 🏆"],CH=["Gần đúng rồi! 💪","Không sao, thử lại nhé! 🤗","Cố lên, bé làm được! 🌈"];
+const BOSSES=[["🐙","Bạch Tuộc Từ Vựng"],["🦈","Cá Mập Ngữ Pháp"],["🦑","Mực Ống Từ Vựng"],["🐊","Cá Sấu Chính Tả"]];
+const CAP=40,NUMW={20:'twenty',30:'thirty',40:'forty',50:'fifty',60:'sixty',70:'seventy',80:'eighty',90:'ninety',100:'one hundred'};
+
+/* ===== TIỆN ÍCH ===== */
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{const v=localStorage.getItem('mang_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem('mang_'+k,JSON.stringify(v))}catch(e){}};
+const rp=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=o=>{const d=new Date(Date.now()+(o||0)*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const norm=s=>String(s).toLowerCase().replace(/[.,!?;:'"’]/g,'').replace(/\s+/g,' ').trim();
+let tt;function toast(m,ms){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',ms||2200)}
+function confetti(n){n=n||40;for(let i=0;i<n;i++){const p=document.createElement('div'),c=['#4F7CFF','#9B6BFF','#FFB020','#3FD9A0','#FF6FA5'][i%5];p.style.cssText='position:fixed;z-index:98;width:9px;height:9px;background:'+c+';top:-20px;left:'+Math.random()*100+'vw;border-radius:'+(i%2?'50%':'2px')+';pointer-events:none';document.body.appendChild(p);p.animate([{transform:'translateY(0)'},{transform:'translateY(105vh) rotate(700deg)'}],{duration:1500+Math.random()*1200}).onfinish=()=>p.remove()}}
+let ac=null;
+function sfx(t){if(get('sfx','on')==='off')return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const n=ac.currentTime,L={ok:[523,659,784],win:[523,659,784,1047],no:[240,190],tap:[660]}[t]||[];L.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=t==='no'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,n+i*.08);g.gain.exponentialRampToValueAtTime(.001,n+i*.08+.18);o.connect(g);g.connect(ac.destination);o.start(n+i*.08);o.stop(n+i*.08+.2)})}catch(e){}}
+function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/___/g,''));u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}
+
+/* ===== XU, NHIỆM VỤ, HUD ===== */
+function missionTick(r){let k=null;
+ if(/^đọc chuẩn/.test(r))k='read';else if(/boss/.test(r))k='boss';else if(/sao|tham gia/.test(r))k='play';else if(/đúng/.test(r))k='ex';
+ if(!k)return;const key='m_'+today(),m=get(key,{read:0,play:0,ex:0,boss:0,done:[]}),d=MIS.find(x=>x[0]===k);m[k]++;
+ if(m[k]>=d[1]&&!m.done.includes(k)){m.done.push(k);const f=rp(FISH),tk=get('tank',{});tk[f]=(tk[f]||0)+1;set('tank',tk);set(key,m);
+  setTimeout(()=>{addCoins(3,'xong nhiệm vụ');setTimeout(()=>{toast('🎁 Xong nhiệm vụ! Bubu tặng Măng bạn '+f+' mới!');sfx('win');confetti(30)},1200)},900)}
+ else set(key,m)}
+function addCoins(n,r){missionTick(r||'');const k='earn_'+today(),e=get(k,0),g=Math.min(n,Math.max(0,CAP-e));
+ if(g<=0){toast('🌙 Hôm nay Măng kiếm đủ xu rồi! Mai quay lại nhé!');return}
+ set(k,e+g);const c=get('coins',0)+g;set('coins',c);hud();toast('🪙 +'+g+' xu'+(r?' · '+r:'')+' (túi: '+c+')')}
+function hud(){const st=Object.values(get('stars',{})).reduce((a,b)=>a+b,0);
+ $('hud').innerHTML='<span class="pill">🐟 Bubu</span><span class="pill">🪙 '+get('coins',0)+'</span><span class="pill">⭐ '+st+'</span><span class="pill">🔥 '+get('streak',{days:0}).days+' ngày</span><span class="pill" onclick="get(\'sfx\',\'on\')===\'off\'?set(\'sfx\',\'on\'):set(\'sfx\',\'off\');hud()" style="cursor:pointer">'+(get('sfx','on')==='off'?'🔇':'🔊')+'</span>'}
+function streak(){const s=get('streak',{days:0,last:''}),t=today();if(s.last!==t){s.days=s.last===today(-1)?s.days+1:1;s.last=t;set('streak',s);if(s.days>1)setTimeout(()=>toast('🔥 Chuỗi '+s.days+' ngày liên tiếp!'),900)}}
+
+/* ===== ĐIỀU HƯỚNG ===== */
+const TABS=[['learn','📚<br>Học'],['play','🎮<br>Chơi'],['ex','✏️<br>Bài tập'],['boss','👑<br>Boss'],['shop','🎁<br>Quà']];
+let ui=get('unit',0),ci=0,cur=null,mode='mcq',lock=false,R=null,rec=null;
+function show(id){document.querySelectorAll('.s').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0)}
+function startApp(){if(ui>=DATA.length)ui=0;streak();hud();
+ $('tabs').innerHTML=TABS.map(t=>'<button id="t-'+t[0]+'" onclick="tab(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+ $('us').innerHTML=DATA.map((u,i)=>'<option value="'+i+'">'+u.e+' Chủ đề '+(i+1)+': '+u.t+' ('+u.v.length+' từ)</option>').join('');
+ openU(ui);tab('learn');show('main')}
+function tab(t){sfx('tap');TABS.forEach(x=>{$('t-'+x[0]).classList.toggle('on',x[0]===t);$('p-'+x[0]).style.display=x[0]===t?'block':'none'});
+ if(t==='play')startQuiz();if(t==='ex')exTab(EX.m);if(t==='boss')startBoss();if(t==='shop')shop()}
+function openU(i){ui=i;ci=0;set('unit',i);$('us').value=i;card()}
+
+/* ===== HỌC + MIC (ĐÃ VÁ LỖI TREO NÚT KHI BẤM LIÊN TIẾP) ===== */
+function card(){const v=DATA[ui].v[ci];cur=v;
+ $('card').innerHTML='<div class="emoji">'+v.e+'</div><div class="word">'+v.w+'</div><div class="phon">'+v.p+'</div><div class="mean">'+v.m+'</div><div class="sent" onclick="speak(cur.s)">"'+v.s+'" 🔊</div>';
+ $('prog').textContent=(ci+1)+' / '+DATA[ui].v.length;speak(v.w)}
+function nextC(d){sfx('tap');const n=DATA[ui].v.length;ci=(ci+d+n)%n;card();
+ if(d>0&&ci===0){sfx('win');const k='loop_'+today(),c=get(k,0);if(c<3){set(k,c+1);addCoins(1,'đọc hết 1 vòng')}else toast('🎉 Đọc hết 1 vòng!')}}
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++)m[i]=[i];for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function resetMicBtn(){const btn=$('mic');if(btn){btn.classList.remove('rec');btn.textContent='🎤 Tập đọc'}rec=null}
+function micPractice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('Trình duyệt này chưa có Mic 🎤 — hãy dùng Chrome nhé!');return}
+ if(rec){try{rec.stop()}catch(e){}resetMicBtn();return}
+ const btn=$('mic'),r=new SR();rec=r;r.lang='en-US';r.interimResults=false;r.maxAlternatives=5;
+ btn.classList.add('rec');btn.textContent='🎤 Đang nghe...';speechSynthesis.cancel();
+ const fix=s=>{s=norm(s);return NUMW[s]||s};
+ r.onresult=e=>{const alts=[];for(let i=0;i<e.results[0].length;i++)alts.push(fix(e.results[0][i].transcript));
+  const t=fix(cur.w),hit=alts.some(a=>a===t||(' '+a+' ').includes(' '+t+' ')||(t.length>=6&&lev(a,t)<=1));
+  if(hit){sfx('ok');confetti(20);const k='spoke_'+today(),sp=get(k,[]);
+   if(!sp.includes(cur.w)){sp.push(cur.w);set(k,sp);addCoins(1,'đọc chuẩn "'+cur.w+'"')}else toast('🎤 Phát âm chuẩn lắm! 🌟')}
+  else{sfx('no');toast('Nghe ra "'+e.results[0][0].transcript+'" · thử đọc lại "'+cur.w+'" nhé! 💪',3000)}};
+ r.onerror=e=>{resetMicBtn();toast(e.error==='not-allowed'?'Bé cho phép dùng Mic nhé (hỏi bố mẹ) 🎤':'Chưa nghe rõ, bấm 🎤 đọc to lên nhé! 😊')};
+ r.onend=resetMicBtn;
+ try{r.start()}catch(e){resetMicBtn();toast('Mic đang bận, bấm lại sau 1 giây nhé! 🎤')}}
+
+/* ===== TỪ KHÓ ===== */
+function hardAdd(w){const h=get('hard',{});h[w]=1;set('hard',h)}
+function hardDel(w){const h=get('hard',{});delete h[w];set('hard',h)}
+function hardList(){return Object.keys(get('hard',{})).map(w=>ALL.find(v=>v.w===w)).filter(Boolean)}
+
+/* ===== ENGINE TRẮC NGHIỆM (dùng cho Chơi + Boss) ===== */
+function build(pool,type){return pool.map(v=>({v,t:type||(Math.random()<.5?'m':'w'),o:shuf([v,...shuf(ALL.filter(x=>x.m!==v.m&&x.e!==v.e)).slice(0,3)])}))}
+function run(box,qs,end,hudf,hm){R={box,qs,i:0,c:0,end,hudf,hm};step()}
+function step(){lock=false;if(R.i>=R.qs.length){R.end(R.c,R.qs.length);return}
+ const q=R.qs[R.i],b=$(R.box);R.hudf(R);
+ if(q.t==='s')return spellInit(q);
+ if(q.t==='l'){b.innerHTML='<button class="btn g" onclick="speak(\''+q.v.w.replace(/'/g,"\\'")+'\')">🔊 Nghe và chọn hình!</button><div class="lg">'+q.o.map((o,i)=>'<button class="opt" onclick="pick('+i+')">'+o.e+'</button>').join('')+'</div>';setTimeout(()=>speak(q.v.w),250);return}
+ const m=q.t==='m';
+ b.innerHTML='<div class="emoji" id="qe" style="font-size:50px">❓</div><h2>'+(m?'"'+q.v.w+'" nghĩa là gì?':'Từ nào nghĩa là "'+q.v.m+'"?')+'</h2>'+q.o.map((o,i)=>'<button class="opt" onclick="pick('+i+')">'+(m?o.m:o.w)+'</button>').join('')}
+function pick(i){if(lock)return;const q=R.qs[R.i],ok=q.o[i]===q.v,bt=[...$(R.box).querySelectorAll('.opt')];
+ bt[i].classList.add(ok?'ok':'no');if(!ok)bt[q.o.indexOf(q.v)].classList.add('ok');
+ const e=$('qe');if(e)e.textContent=q.v.e;if(ok&&q.t!=='l')speak(q.v.w);fin(ok,q)}
+function fin(ok,q){lock=true;if(ok){R.c++;sfx('ok');toast(rp(PR))}else{sfx('no');toast(CH[0]+' Đáp án: '+q.v.w+' = '+q.v.m);hardAdd(q.v.w)}
+ if(ok&&R.hm)hardDel(q.v.w);setTimeout(()=>{R.i++;step()},ok?850:1800)}
+
+/* xếp chữ */
+let SP=null;
+function spellInit(q){const L=[...q.v.w.toLowerCase()].filter(c=>/[a-z]/.test(c));SP={q,L,pool:shuf(L).map((c,i)=>({c,i,u:0})),p:[],bad:0};spellDraw()}
+function spellDraw(){$(R.box).innerHTML='<div class="emoji" style="font-size:54px">'+SP.q.v.e+'</div><div class="mean">'+SP.q.v.m+'</div><div class="slots">'+SP.L.map((_,i)=>'<div class="sl">'+(SP.p[i]?SP.p[i].c:'')+'</div>').join('')+'</div><div>'+SP.pool.map(x=>'<button class="lt" '+(x.u?'disabled':'')+' onclick="spPut('+x.i+')">'+x.c+'</button>').join('')+'</div><div class="row"><button onclick="speak(SP.q.v.w)">🔊 Nghe</button><button onclick="spUndo()">⌫ Xóa</button></div>'}
+function spPut(i){if(lock)return;const x=SP.pool.find(y=>y.i===i);if(x.u)return;sfx('tap');x.u=1;SP.p.push(x);spellDraw();
+ if(SP.p.length===SP.L.length){if(SP.p.map(y=>y.c).join('')===SP.L.join('')){lock=true;if(!SP.bad)R.c++;sfx('ok');speak(SP.q.v.w);toast(rp(PR));setTimeout(()=>{R.i++;step()},1000)}else{SP.bad=1;sfx('no');toast('Chưa đúng thứ tự, xếp lại nhé! 💪');hardAdd(SP.q.v.w);setTimeout(()=>{SP.p.forEach(y=>y.u=0);SP.p=[];spellDraw()},700)}}}
+function spUndo(){if(lock||!SP.p.length)return;SP.p.pop().u=0;spellDraw()}
+
+/* ===== CHƠI ===== */
+const MODES=[['mcq','📝 Trắc nghiệm'],['listen','👂 Nghe hình'],['spell','🔤 Xếp chữ'],['hard','🔁 Từ khó']];
+function startQuiz(){
+ $('modes').innerHTML=MODES.map(m=>'<button class="'+(mode===m[0]?'on':'')+'" onclick="mode=\''+m[0]+'\';startQuiz()">'+(m[0]==='hard'?'🔁 Từ khó ('+hardList().length+')':m[1])+'</button>').join('');
+ let src=DATA[ui].v,hm=false,t=null;
+ if(mode==='hard'){if(hardList().length>=4){src=hardList();hm=true}else toast('Chưa đủ 4 từ khó — chơi từ chủ đề này nhé!')}
+ if(mode==='listen')t='l';
+ if(mode==='spell'){t='s';const f=a=>a.filter(v=>/^[a-z]+$/i.test(v.w));src=f(src).length>=4?f(src):f(ALL)}
+ run('qc',build(shuf(src).slice(0,8),t),quizEnd,r=>$('qs').textContent='Câu '+(r.i+1)+'/'+r.qs.length+' · Đúng: '+r.c+' ⭐',hm)}
+function quizEnd(c,n){const st=c>=n-1?3:c>=n-3?2:1,s=get('stars',{});
+ if(!s[ui]||s[ui]<st){s[ui]=st;set('stars',s)}
+ if(st===3){sfx('win');confetti(50);addCoins(3,'3 sao')}else if(st===2){sfx('ok');addCoins(2,'2 sao')}else addCoins(1,'tham gia');
+ const nx=DATA[ui+1];
+ $('qc').innerHTML='<div class="emoji">'+'⭐'.repeat(st)+'</div><div class="sc">'+c+' / '+n+' câu đúng</div><h2>'+(c===n?'Hoàn hảo! Bé là nhà vô địch! 🏆':'Bé làm tốt lắm! 🌟')+'</h2>'+(nx?'<div class="sent" onclick="openU('+(ui+1)+');tab(\'learn\')">🔥 Học tiếp '+nx.e+' '+nx.t+' 👉</div>':'');
+ $('qs').textContent='Kết thúc!';hud()}
+
+/* ===== BOSS ===== */
+function startBoss(){const b=rp(BOSSES);$('be').textContent=b[0];$('bn').textContent=b[1];
+ run('bc',build(shuf(DATA[ui].v).slice(0,10),'m'),bossEnd,r=>{$('hp').style.width=(100-r.c/r.qs.length*100)+'%';$('bs').textContent='Đòn '+(r.i+1)+'/'+r.qs.length+' · Trúng: '+r.c+' 💥'})}
+function bossEnd(c,n){const w=c>=Math.ceil(n*.6);$('hp').style.width=w?'0%':(100-c/n*100)+'%';$('bs').textContent='';
+ if(w){sfx('win');confetti(70);addCoins(5,'thắng boss')}else sfx('no');
+ $('bc').innerHTML='<div class="emoji">'+(w?'🏆':'💪')+'</div><h2>'+(w?'ĐÁNH BẠI BOSS!':'Boss chưa bị hạ!')+'</h2><div class="sc">'+c+'/'+n+' đòn trúng'+(w?'':' · cần đúng 60%')+'</div>'}
+
+/* ===== BÀI TẬP (ĐÃ THÊM PHÍM ENTER CHO Ô NHẬP) ===== */
+let EX={m:'ord',done:0};
+function exTab(m){EX.m=m;['ord','fill'].forEach(x=>$('x-'+x).classList.toggle('on',x===m));exNew()}
+function exNew(){EX.done=0;const b=$('exb');
+ if(EX.m==='ord'){EX.a=rp(ORD);EX.w=shuf(EX.a.replace(/[.?!]/g,'').split(' ')).map((x,i)=>({x,i,u:0}));EX.p=[];exOrd()}
+ else{const f=rp(FILL);EX.a=f[1];b.innerHTML='<div class="card"><h2>'+f[0]+'</h2><input id="fi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Viết đáp án..." onkeydown="if(event.key===\'Enter\'){EX.done?exNew():exChk()}"><div class="res" id="er"></div><button class="btn" id="ck" onclick="exChk()">✅ Kiểm tra</button></div>'}}
+function exOrd(){$('exb').innerHTML='<div class="card"><h2>Sắp xếp thành câu đúng</h2><div class="slots">'+EX.p.map((w,i)=>'<div class="sl" style="cursor:pointer" onclick="exRm('+i+')">'+w.x+'</div>').join('')+'</div><div>'+EX.w.map(w=>'<button class="lt" '+(w.u?'disabled':'')+' onclick="exAdd('+w.i+')">'+w.x+'</button>').join('')+'</div><div class="res" id="er"></div><button class="btn" id="ck" onclick="exChk()">✅ Kiểm tra</button></div>'}
+function exAdd(i){if(EX.done)return;const w=EX.w.find(x=>x.i===i);if(w.u)return;w.u=1;EX.p.push(w);exOrd()}
+function exRm(k){if(EX.done)return;EX.p.splice(k,1)[0].u=0;exOrd()}
+function exChk(){if(EX.done)return;let a=EX.m==='ord'?EX.p.map(w=>w.x).join(' '):$('fi').value;
+ if(!a.trim()){toast('Bé điền đáp án trước nhé! 😊');return}
+ const ok=EX.a.split('/').some(x=>norm(x)===norm(a)),r=$('er');EX.done=1;
+ r.textContent=ok?'✅ Chuẩn câu!':'❌ Đáp án đúng: '+EX.a.split('/')[0];r.style.color=ok?'#22C48A':'#B62B2B';
+ if(ok){sfx('ok');confetti(18);speak(EX.a.split('/')[0]);addCoins(1,'bài tập đúng')}else sfx('no');
+ $('ck').outerHTML='<button class="btn" onclick="exNew()">Bài khác ➡</button>'}
+
+/* ===== QUÀ ===== */
+function shop(){const c=get('coins',0),m=get('m_'+today(),{read:0,play:0,ex:0,boss:0,done:[]}),tk=get('tank',{}),ks=Object.keys(tk),h=get('vouchers',[]);
+ $('p-shop').innerHTML='<div class="card"><div class="emoji" style="font-size:56px">🐟</div><div class="mean">Bubu có '+c+' xu. Học giỏi để đổi quà nhé Măng! 🌟</div></div>'
+ +'<h2>📋 Nhiệm vụ hôm nay (xong: +3 xu & 1 bạn cá)</h2>'+MIS.map(d=>'<div class="tk">'+(m.done.includes(d[0])?'✅':'⬜')+' '+d[2]+' <b>('+Math.min(m[d[0]],d[1])+'/'+d[1]+')</b></div>').join('')
+ +'<h2>🐠 Hồ cá của Bubu</h2><div class="card" style="font-size:34px;line-height:1.6">'+(ks.length?ks.map(f=>f+(tk[f]>1?'<sup style="font-size:12px">×'+tk[f]+'</sup>':'')).join(' '):'<span style="font-size:14px;color:#6B7290">Làm nhiệm vụ để Bubu có thêm bạn nhé!</span>')+'</div>'
+ +'<h2>🎟️ Phiếu đổi quà bố mẹ</h2>'+VOU.map((v,i)=>'<div class="vc"><div>'+v[0]+'<br><small>Cần '+v[1]+' xu</small></div><button '+(c>=v[1]?'':'disabled')+' onclick="redeem('+i+')">Đổi 🎟️</button></div>').join('')
+ +(h.length?'<div class="tk"><b>📜 Đã đổi gần đây:</b><br>'+h.slice(0,5).map(x=>'• '+x.t+' ('+x.d+')').join('<br>')+'</div>':'')}
+function redeem(i){const v=VOU[i],c=get('coins',0);if(c<v[1]){toast('Cần thêm '+(v[1]-c)+' xu nữa nhé! 🪙');return}
+ let p=get('pin',null);
+ if(!p){p=prompt('Bố/mẹ đặt mã PIN 4 số để duyệt đổi quà (nhớ mã nhé):');if(!/^\d{4}$/.test(p||'')){toast('Cần nhập đúng 4 chữ số nhé!');return}set('pin',p)}
+ else if(prompt('Nhập mã PIN của bố/mẹ:')!==p){toast('Sai mã PIN rồi 😅');return}
+ set('coins',c-v[1]);const h=get('vouchers',[]),d=new Date().toLocaleDateString('vi-VN');h.unshift({t:v[0],d});set('vouchers',h);
+ sfx('win');confetti(55);hud();shop();alert('🎟️ PHIẾU QUÀ CỦA MĂNG\n\n'+v[0]+'\nNgày đổi: '+d+'\n\nĐưa màn hình này cho bố/mẹ xem nhé! 🌟')}
+</script></body></html>
